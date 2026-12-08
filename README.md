@@ -1,29 +1,38 @@
-# Create T3 App
+# Alswap Inventory & POS
 
-This is a [T3 Stack](https://create.t3.gg/) project bootstrapped with `create-t3-app`.
+Multi-tenant inventory management and point-of-sale (POS) platform built with Next.js App Router, TypeScript, tRPC, Drizzle ORM, and PostgreSQL.
 
-## What's next? How do I make an app with this?
+## Security and multi-tenant architecture
 
-We try to keep this project as simple as possible, so you can start with just the scaffolding we set up for you, and add additional things later when they become necessary.
+- **Tenant isolation.** Single PostgreSQL database with `tenantId` scoping across tables (`tenants`, `users`, `categories`, `products`, `customers`, `shifts`, `orders`, `orderItems`), enforced at the API layer through tRPC `tenantProcedure` middleware.
+- **Role-based access control.** Four-tier RBAC (`SUPER_ADMIN`, `ADMIN`, `MANAGER`, `CASHIER`) attached to session state.
+- **Authentication.** NextAuth Credentials provider with JWT session strategy, `bcryptjs` password hashing, and Zod input validation on API boundaries.
 
-If you are not familiar with the different technologies used in this project, please refer to the respective docs. If you still are in the wind, please join our [Discord](https://t3.gg/discord) and ask for help.
+## Core modules
 
-- [Next.js](https://nextjs.org)
-- [NextAuth.js](https://next-auth.js.org)
-- [Prisma](https://prisma.io)
-- [Drizzle](https://orm.drizzle.team)
-- [Tailwind CSS](https://tailwindcss.com)
-- [tRPC](https://trpc.io)
+- **Inventory management.** SKU and barcode tracking, category management, stock deduction, and low-stock thresholds.
+- **Point of sale.** Shift open/close reconciliation, order processing, receipt workflows, and barcode scanner input.
+- **CRM and analytics.** Customer profiles, loyalty point tracking, and reporting views.
 
-## Learn More
+## Tech stack
 
-To learn more about the [T3 Stack](https://create.t3.gg/), take a look at the following resources:
+- **Frontend:** Next.js (App Router), React, TypeScript, Tailwind CSS
+- **API and data:** tRPC, Drizzle ORM, PostgreSQL, Zod
+- **Auth and testing:** NextAuth.js, bcryptjs, Vitest
 
-- [Documentation](https://create.t3.gg/)
-- [Learn the T3 Stack](https://create.t3.gg/en/faq#what-learning-resources-are-currently-available) — Check out these awesome tutorials
+## Local setup
 
-You can check out the [create-t3-app GitHub repository](https://github.com/t3-oss/create-t3-app) — your feedback and contributions are welcome!
+```bash
+pnpm install
+cp .env.example .env
+./start-database.sh
+pnpm db:push
+pnpm dev
+```
 
-## How do I deploy this?
+Run tests and typechecking:
 
-Follow our deployment guides for [Vercel](https://create.t3.gg/en/deployment/vercel), [Netlify](https://create.t3.gg/en/deployment/netlify) and [Docker](https://create.t3.gg/en/deployment/docker) for more information.
+```bash
+pnpm test
+pnpm typecheck
+```
